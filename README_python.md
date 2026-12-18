@@ -1,5 +1,7 @@
 # BP-SOM for Transformers
 
+> **Correction, 18 December 2026.** Until this date the SOM term in this code had the wrong sign: it pushed each activation away from its class prototype, where BP-SOM pulls it closer. The sign is now corrected in `python/models/bpsom_bert.py` and in the notebook `BPSOM_SST2_Experiment.ipynb`. Results obtained with the earlier version are not valid BP-SOM results. The corrected code has not yet been run on a full experiment.
+
 Python implementation of BP-SOM (Back-Propagation with Self-Organizing Maps) for BERT fine-tuning on GLUE benchmark tasks.
 
 This implementation adapts the original BP-SOM algorithm (from the C implementation in `src/`) to modern Transformer architectures, specifically BERT-based models.
