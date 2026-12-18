@@ -58,10 +58,13 @@ class BPSOMFunction(torch.autograd.Function):
 
             # Inject SOM error if available
             if som_error is not None:
-                # Combine gradients: (1 - α) * bp_grad + α * som_grad
+                # Combine gradients: (1 - α) * bp_grad - α * som_error
                 # Note: SOM error is already scaled by 0.01 * reliability in SOM layer
+                # The SOM error (prototype - activation) is an error in the sense of
+                # bp.h, which is added to the weights. Here it enters a gradient that
+                # the optimizer descends, so it is subtracted.
                 bp_weight = 1.0 - som_error_weight
-                grad_x = bp_weight * grad_x + som_error_weight * som_error
+                grad_x = bp_weight * grad_x - som_error_weight * som_error
 
         if ctx.needs_input_grad[1]:
             grad_weight = grad_output.t().mm(x)
@@ -183,8 +186,10 @@ class BPSOMHiddenLayer(nn.Module):
                 # BP gradient comes from upstream, SOM error is computed from SOM
                 bp_weight = 1.0 - self.som_error_weight
                 # grad is gradient w.r.t. activations
-                # som_errors is the SOM error term
-                combined_grad = bp_weight * grad + self.som_error_weight * som_errors
+                # som_errors is the SOM error term (prototype - activation).
+                # The optimizer steps against the gradient, so the SOM error is
+                # subtracted: the activation then moves towards the prototype.
+                combined_grad = bp_weight * grad - self.som_error_weight * som_errors
                 return combined_grad
 
             activations.register_hook(som_gradient_hook)

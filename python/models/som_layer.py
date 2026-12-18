@@ -201,6 +201,8 @@ class SelfOrganizingMap(nn.Module):
 
         # som_error = 0.01 * reliability * (prototype - activation)
         # The 0.01 factor matches the C implementation
+        # This is an error, not a gradient: it points from the activation to the
+        # prototype, and must be subtracted from a gradient (see bpsom_bert.py)
         som_error = 0.01 * reliability * (prototype - activation)
 
         return som_error
